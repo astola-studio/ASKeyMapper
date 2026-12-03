@@ -1,0 +1,73 @@
+name: Build and Release ASKeyMapper
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compute next version
+        id: version
+        shell: pwsh
+        run: |
+          $ver = "1.0.${{ github.run_number }}"
+          $tag = "v$ver"
+          echo "version=$ver" >> $env:GITHUB_OUTPUT
+          echo "tag=$tag" >> $env:GITHUB_OUTPUT
+          Write-Host "Release version: $tag"
+
+      - name: Generate Assembly Version Info
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.version.outputs.version }}.0"
+          @"
+          using System.Reflection;
+          [assembly: AssemblyTitle("ASKeyMapper")]
+          [assembly: AssemblyProduct("ASKeyMapper")]
+          [assembly: AssemblyVersion("$ver")]
+          [assembly: AssemblyFileVersion("$ver")]
+          "@ | Set-Content -Path "src\AssemblyVersionInfo.cs" -Encoding UTF8
+
+      - name: Build ASKeyMapper.exe
+        shell: cmd
+        run: call build.bat
+
+      - name: Package release archive
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.version.outputs.tag }}"
+          $stageDir = "release_stage"
+          New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
+          Copy-Item "bin\ASKeyMapper.exe" "$stageDir\ASKeyMapper.exe"
+          Copy-Item "README.md" "$stageDir\README.md"
+          $zipName = "ASKeyMapper-$tag-windows.zip"
+          Compress-Archive -Path "$stageDir\*" -DestinationPath $zipName -Force
+          echo "zip_name=$zipName" >> $env:GITHUB_OUTPUT
+
+      - name: Create Latest GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.version.outputs.tag }}"
+          $zipName = "ASKeyMapper-$tag-windows.zip"
+          gh release create $tag `
+            "bin\ASKeyMapper.exe" `
+            $zipName `
+            --target "${{ github.sha }}" `
+            --title "ASKeyMapper $tag" `
+            --notes "Automated release $tag of ASKeyMapper." `
+            --generate-notes `
+            --latest

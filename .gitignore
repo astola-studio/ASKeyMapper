@@ -1,0 +1,22 @@
+# Excluded per project upload configuration
+TODO.md
+bin/
+
+# Build & runtime outputs
+*.exe
+*.pdb
+*.dll
+crash.log
+android_helper/out/
+
+# User profiles & local screenshots
+profiles/
+*.map
+*.png
+
+# IDE / OS files
+.vs/
+*.user
+*.suo
+Thumbs.db
+.DS_Store
