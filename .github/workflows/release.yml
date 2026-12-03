@@ -17,12 +17,27 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Compute next version
         id: version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: pwsh
         run: |
-          $ver = "1.0.${{ github.run_number }}"
+          git fetch --tags --quiet
+          $releaseTags = @(gh release list --repo "${{ github.repository }}" --limit 100 --json tagName --jq ".[].tagName" 2>$null)
+          $gitTags = @(git tag -l "v1.0.*")
+          $maxPatch = -1
+          foreach ($t in ($releaseTags + $gitTags)) {
+            if ($t -match '^v1\.0\.(\d+)$') {
+              $n = [int]$Matches[1]
+              if ($n -gt $maxPatch) { $maxPatch = $n }
+            }
+          }
+          $nextPatch = $maxPatch + 1
+          $ver = "1.0.$nextPatch"
           $tag = "v$ver"
           echo "version=$ver" >> $env:GITHUB_OUTPUT
           echo "tag=$tag" >> $env:GITHUB_OUTPUT
