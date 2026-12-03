@@ -6,6 +6,14 @@ Place virtual buttons right on top of your game screen, bind them to any key, sa
 
 ---
 
+## Download
+
+- **[⬇ Download Latest Release (Windows)](https://github.com/astola-studio/ASKeyMapper/releases/latest)**
+
+Download **`ASKeyMapper.exe`** (or the `.zip` package) from the latest release and double-click to run—no installation required.
+
+---
+
 ## Features
 
 - **Simple Setup**: Connects to WSA in one click and works right out of the box on Windows.
@@ -29,7 +37,7 @@ Place virtual buttons right on top of your game screen, bind them to any key, sa
 2. Open the game you want to play.
 
 ### Step 2: Connect ASKeyMapper
-1. Launch **`bin\ASKeyMapper.exe`**.
+1. Launch **`ASKeyMapper.exe`**.
 2. Click **⚡ Quick Connect to WSA** (or choose your device from the **Connected Device** list).
 3. Once it shows **🟢 Connected**, click **Next ➡** at the bottom right.
 
